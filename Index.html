@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Murattal & Voice Note</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes equalize {
+            0% { height: 25%; }
+            50% { height: 100%; }
+            100% { height: 25%; }
+        }
+        .eq-bar {
+            animation: equalize 0.75s ease-in-out infinite;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #10b981;
+            margin-top: -5px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between pb-36 selection:bg-emerald-500 selection:text-white">
+
+    <!-- Header Bagian Atas -->
+    <header class="sticky top-0 z-20 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" x2="12" y1="19" y2="22"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white">Koleksi Rekaman</h1>
+                    <p class="text-xs text-slate-400">Murattal Al-Qur'an & Voice Note</p>
+                </div>
+            </div>
+
+            <button onclick="toggleHelpModal(true)" class="flex items-center gap-1.5 text-xs font-medium bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-slate-800 px-3 py-2 rounded-xl transition active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 16v-4"/>
+                    <path d="M12 8h.01"/>
+                </svg>
+                <span>Cara Pakai</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-xl w-full mx-auto px-4 pt-6 flex-1">
+
+        <!-- Banner Peringatan Jika File Audio Belum Ditemukan di Folder -->
+        <div id="missingFileBanner" class="hidden mb-5 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed">
+            <div class="flex items-start gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                    <path d="M12 9v4"/>
+                    <path d="M12 17h.01"/>
+                </svg>
+                <div>
+                    <p class="font-semibold text-amber-300 mb-1">File audio belum ditemukan di folder!</p>
+                    <p class="text-amber-200/90">
+                        Pastikan file rekaman sudah berada di <strong>satu folder yang sama</strong> dengan <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-300">index.html</code> dan namanya sama persis dengan target:
+                        <code id="missingFileName" class="bg-slate-900 px-1.5 py-0.5 rounded text-amber-300 font-semibold">Surah As - Syams.m4a</code>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Label Daftar -->
+        <div class="flex items-center justify-between mb-3 px-1">
+            <span id="trackCountLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Daftar Rekaman (0)</span>
+            <span id="statusBadge" class="text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
+                Siap Diputar
+            </span>
+        </div>
+
+        <!-- Container Daftar Rekaman -->
+        <div id="trackList" class="space-y-3"></div>
+
+        <!-- Kotak Info File Target -->
+        <div class="mt-6 p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 text-xs text-slate-400 flex items-center justify-between">
+            <span>Target file audio lokal:</span>
+            <code id="targetFileLabel" class="text-emerald-400 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">Surah As - Syams.m4a</code>
+        </div>
+    </main>
+
+    <!-- Pemutar Audio Melayang di Bagian Bawah -->
+    <div class="fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-xl border-t border-slate-800 shadow-2xl">
+        <div class="max-w-xl mx-auto px-4 py-3.5">
+
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="playerVisualizer" class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-end justify-center gap-0.5 p-2 shrink-0">
+                        <span class="w-1 bg-emerald-400 rounded-full h-1.5 transition-all"></span>
+                        <span class="w-1 bg-emerald-400 rounded-full h-3 transition-all"></span>
+                        <span class="w-1 bg-emerald-400 rounded-full h-2 transition-all"></span>
+                        <span class="w-1 bg-emerald-400 rounded-full h-2.5 transition-all"></span>
+                    </div>
+                    <div class="truncate">
+                        <h2 id="currentTitle" class="text-sm font-semibold text-white truncate">Surah Asy-Syams</h2>
+                        <p id="currentSubtitle" class="text-xs text-slate-400 truncate">Juz 30 • 15 Ayat</p>
+                    </div>
+                </div>
+
+                <button id="speedBtn" onclick="cycleSpeed()" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-xl border border-slate-700 transition shrink-0 ml-2 active:scale-95" title="Ubah kecepatan suara">
+                    1x
+                </button>
+            </div>
+
+            <div class="flex items-center gap-3 mb-2.5">
+                <span id="currentTimeText" class="text-[11px] font-mono text-slate-400 w-9 text-right">00:00</span>
+                <div class="relative flex-1 flex items-center">
+                    <input type="range" id="progressBar" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)" class="w-full z-10">
+                    <div class="absolute inset-x-0 h-1.5 bg-slate-800 rounded-full overflow-hidden pointer-events-none">
+                        <div id="progressFill" class="h-full bg-emerald-500 w-0 transition-all duration-75"></div>
+                    </div>
+                </div>
+                <span id="durationText" class="text-[11px] font-mono text-slate-400 w-9">01:33</span>
+            </div>
+
+            <div class="flex items-center justify-center gap-6">
+                <button onclick="skipTime(-5)" class="p-2 text-slate-400 hover:text-white transition active:scale-90" title="Mundur 5 detik">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                </button>
+
+                <button id="mainPlayBtn" onclick="togglePlay()" class="w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/30 transition transform active:scale-95">
+                    <svg id="playIcon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <svg id="pauseIcon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                </button>
+
+                <button onclick="skipTime(5)" class="p-2 text-slate-400 hover:text-white transition active:scale-90" title="Maju 5 detik">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                        <path d="M21 3v5h-5"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Panduan Singkat -->
+    <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-white">Panduan Singkat Pemasangan</h3>
+                <button onclick="toggleHelpModal(false)" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <ol class="list-decimal pl-4 space-y-2.5 text-xs text-slate-300 leading-relaxed">
+                <li>Letakkan <code class="text-emerald-400">index.html</code> dan file audio `.m4a` di folder yang sama.</li>
+                <li>Pastikan penulisan nama file di <code class="text-emerald-400">audioUrl</code> sama persis dengan nama file di folder.</li>
+                <li>Jika browser memblokir pemutaran file lokal, jalankan melalui server lokal (seperti Live Server di VS Code).</li>
+            </ol>
+            <button onclick="toggleHelpModal(false)" class="mt-6 w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm py-2.5 rounded-xl transition">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <audio id="nativeAudio" preload="metadata"></audio>
+
+    <script>
+        // Sesuaikan audioUrl dengan nama file asli di folder Anda
+        const recordings = [
+            {
+                id: 1,
+                title: "Surah Asy-Syams",
+                subtitle: "Juz 30 • 15 Ayat",
+                durationStr: "01:33",
+                durationSec: 93,
+                audioUrl: "Surah As - Syams.m4a"
+            },
+            {
+                id: 2,
+                title: "Surah Al-Lail",
+                subtitle: "Juz 30 • 21 Ayat",
+                durationStr: "02:00",
+                durationSec: 120,
+                audioUrl: "Surah Al - Lail.m4a"
+            },
+            {
+                id: 3,
+                title: "Surah Ad-Dhuha",
+                subtitle: "Juz 30 • 11 Ayat",
+                durationStr: "01:09",
+                durationSec: 69,
+                audioUrl: "Surah Ad-Dhuha.m4a"
+            },
+            {
+                id: 4,
+                title: "Surah As-syarh",
+                subtitle: "Juz 30 • 8 Ayat",
+                durationStr: "41:00",
+                durationSec: 41,
+                audioUrl: "Surah As-syarh.m4a"
+            },
+            {
+                id: 5,
+                title: "Surah At-Tin",
+                subtitle: "Juz 30 • 8 Ayat",
+                durationStr: "01:09",
+                durationSec: 69,
+                audioUrl: "Surah At-Tin.m4a"
+            }
+        ];
+
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let fileNotFound = false;
+        const playbackRates = [0.75, 1, 1.25, 1.5];
+        let currentRateIndex = 1;
+
+        const nativeAudio = document.getElementById('nativeAudio');
+        const trackListEl = document.getElementById('trackList');
+        const trackCountLabel = document.getElementById('trackCountLabel');
+        const targetFileLabel = document.getElementById('targetFileLabel');
+        const missingFileName = document.getElementById('missingFileName');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const currentTimeText = document.getElementById('currentTimeText');
+        const durationText = document.getElementById('durationText');
+        const speedBtn = document.getElementById('speedBtn');
+        const playerVisualizer = document.getElementById('playerVisualizer');
+        const missingFileBanner = document.getElementById('missingFileBanner');
+        const statusBadge = document.getElementById('statusBadge');
+
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds < 0) return "00:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function renderTracks() {
+            trackCountLabel.textContent = `Daftar Rekaman (${recordings.length})`;
+            trackListEl.innerHTML = "";
+
+            recordings.forEach((track, index) => {
+                const isActive = index === currentTrackIndex;
+                const isThisPlaying = isActive && isPlaying;
+
+                const card = document.createElement('div');
+                card.className = `group flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer select-none ${
+                    isActive
+                        ? 'bg-slate-900 border-emerald-500/50 shadow-lg shadow-emerald-950/30'
+                        : 'bg-slate-900/50 hover:bg-slate-900 border-slate-800/80'
+                }`;
+                card.onclick = () => togglePlay(index);
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <button type="button" class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 transition ${
+                            isActive
+                                ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
+                                : 'bg-slate-800 group-hover:bg-slate-700 text-emerald-400'
+                        }">
+                            ${isThisPlaying ? `
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                                </svg>
+                            ` : `
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                            `}
+                        </button>
+
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-base font-semibold truncate ${isActive ? 'text-emerald-400' : 'text-white'}">
+                                    ${track.title}
+                                </h3>
+                                ${isThisPlaying ? `
+                                    <div class="flex items-end gap-0.5 h-3">
+                                        <span class="w-0.5 bg-emerald-400 eq-bar"></span>
+                                        <span class="w-0.5 bg-emerald-400 eq-bar"></span>
+                                        <span class="w-0.5 bg-emerald-400 eq-bar"></span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex items-center gap-2 mt-1 text-xs text-slate-400">
+                                <span>${track.subtitle}</span>
+                                <span class="inline-flex items-center text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono">
+                                    M4A
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-xs font-mono font-medium text-emerald-400 ml-3 shrink-0">
+                        ${track.durationStr}
+                    </div>
+                `;
+
+                trackListEl.appendChild(card);
+            });
+        }
+
+        function loadTrack(index) {
+            currentTrackIndex = index;
+            const track = recordings[currentTrackIndex];
+            document.getElementById('currentTitle').textContent = track.title;
+            document.getElementById('currentSubtitle').textContent = track.subtitle;
+            durationText.textContent = track.durationStr;
+            targetFileLabel.textContent = track.audioUrl;
+            missingFileName.textContent = track.audioUrl;
+
+            nativeAudio.pause();
+            isPlaying = false;
+            nativeAudio.src = track.audioUrl;
+            nativeAudio.load();
+            nativeAudio.playbackRate = playbackRates[currentRateIndex];
+            updateProgressUI(0, track.durationSec);
+            updatePlayUI();
+        }
+
+        async function togglePlay(index) {
+            if (typeof index === 'number' && index !== currentTrackIndex) {
+                loadTrack(index);
+            }
+
+            if (isPlaying) {
+                nativeAudio.pause();
+                isPlaying = false;
+                updatePlayUI();
+            } else {
+                try {
+                    await nativeAudio.play();
+                    isPlaying = true;
+                    fileNotFound = false;
+                    missingFileBanner.classList.add('hidden');
+                    statusBadge.textContent = "Sedang Diputar";
+                    statusBadge.className = "text-[11px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full";
+                    updatePlayUI();
+                } catch (err) {
+                    isPlaying = false;
+                    showMissingFileNotice();
+                    updatePlayUI();
+                }
+            }
+        }
+
+        function showMissingFileNotice() {
+            fileNotFound = true;
+            missingFileName.textContent = recordings[currentTrackIndex].audioUrl;
+            missingFileBanner.classList.remove('hidden');
+            statusBadge.textContent = "Menunggu File Audio";
+            statusBadge.className = "text-[11px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 rounded-full";
+        }
+
+        function updatePlayUI() {
+            playIcon.classList.toggle('hidden', isPlaying);
+            pauseIcon.classList.toggle('hidden', !isPlaying);
+
+            const bars = playerVisualizer.querySelectorAll('span');
+            bars.forEach(bar => {
+                if (isPlaying) {
+                    bar.classList.add('eq-bar');
+                } else {
+                    bar.classList.remove('eq-bar');
+                }
+            });
+
+            if (!isPlaying && !fileNotFound) {
+                statusBadge.textContent = nativeAudio.currentTime > 0 ? "Dijeda" : "Siap Diputar";
+                statusBadge.className = "text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full";
+            }
+
+            renderTracks();
+        }
+
+        function skipTime(delta) {
+            if (!isNaN(nativeAudio.duration) && nativeAudio.duration > 0) {
+                nativeAudio.currentTime = Math.max(0, Math.min(nativeAudio.duration, nativeAudio.currentTime + delta));
+            }
+        }
+
+        function seekAudio(percent) {
+            const track = recordings[currentTrackIndex];
+            const total = (!isNaN(nativeAudio.duration) && nativeAudio.duration > 0) ? nativeAudio.duration : track.durationSec;
+            const targetTime = (percent / 100) * total;
+
+            if (!isNaN(nativeAudio.duration) && nativeAudio.duration > 0) {
+                nativeAudio.currentTime = targetTime;
+            }
+            updateProgressUI(targetTime, total);
+        }
+
+        function cycleSpeed() {
+            currentRateIndex = (currentRateIndex + 1) % playbackRates.length;
+            const rate = playbackRates[currentRateIndex];
+            speedBtn.textContent = `${rate}x`;
+            nativeAudio.playbackRate = rate;
+        }
+
+        function updateProgressUI(current, total) {
+            const percent = total > 0 ? (current / total) * 100 : 0;
+            progressBar.value = percent;
+            progressFill.style.width = `${percent}%`;
+            currentTimeText.textContent = formatTime(current);
+            durationText.textContent = formatTime(total);
+        }
+
+        nativeAudio.addEventListener('timeupdate', () => {
+            const track = recordings[currentTrackIndex];
+            const total = (!isNaN(nativeAudio.duration) && nativeAudio.duration > 0) ? nativeAudio.duration : track.durationSec;
+            updateProgressUI(nativeAudio.currentTime, total);
+        });
+
+        nativeAudio.addEventListener('loadedmetadata', () => {
+            fileNotFound = false;
+            missingFileBanner.classList.add('hidden');
+            if (!isPlaying) {
+                statusBadge.textContent = "File Siap Diputar";
+                statusBadge.className = "text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full";
+            }
+            if (!isNaN(nativeAudio.duration) && nativeAudio.duration > 0) {
+                durationText.textContent = formatTime(nativeAudio.duration);
+            }
+        });
+
+        nativeAudio.addEventListener('error', () => {
+            if (isPlaying) {
+                isPlaying = false;
+                showMissingFileNotice();
+                updatePlayUI();
+            }
+        });
+
+        nativeAudio.addEventListener('ended', () => {
+            isPlaying = false;
+            nativeAudio.currentTime = 0;
+            updateProgressUI(0, nativeAudio.duration || recordings[currentTrackIndex].durationSec);
+            updatePlayUI();
+        });
+
+        function toggleHelpModal(show) {
+            const modal = document.getElementById('helpModal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        window.onload = () => {
+            loadTrack(0);
+        };
+    </script>
+</body>
+</html>
