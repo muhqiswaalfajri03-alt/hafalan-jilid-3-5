@@ -1,394 +1,203 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
-    <title>Cookie check</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      :root {
-        color-scheme: light dark;
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Murattal Juz 30</title>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --card: #ffffff;
+      --border: #e4e4e7;
+      --text: #18181b;
+      --muted: #52525b;
+      --accent: #059669;
+      --accent-soft: #ecfdf5;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .arabic {
+      font-size: 32px;
+      line-height: 1.5;
+      color: var(--accent);
+      text-align: right;
+      margin-bottom: 4px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    audio {
+      width: 100%;
+      margin-top: 12px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .row:hover {
+      background: #f4f4f5;
+    }
+    .row.active {
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+    .row small {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+    .status {
+      font-size: 12px;
+      color: #b45309;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="arabic" id="arabic" lang="ar" dir="rtl">الضُّحَى</div>
+      <h1 id="title">Surah Ad-Dhuha</h1>
+      <div class="sub" id="fileInfo">Surah Ad-Dhuha.m4a</div>
+      <audio id="player" controls preload="metadata"></audio>
+      <div class="controls">
+        <button id="prevBtn" type="button">Sebelumnya</button>
+        <button id="nextBtn" type="button">Berikutnya</button>
+        <button id="autoBtn" type="button" class="active">Auto-Next: ON</button>
+        <button id="speedBtn" type="button">Kecepatan: 1x</button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="card" id="list"></div>
+  </div>
+
+  <script>
+    const TRACKS = [
+      { title: 'Surah Ad-Dhuha', arabic: 'الضُّحَى', file: 'Surah Ad-Dhuha.m4a' },
+      { title: 'Surah Al-Fajr', arabic: 'الْفَجْر', file: 'Surah Al- Fajr.m4a' },
+      { title: 'Surah Al-Balad', arabic: 'الْبَلَد', file: 'Surah Al-Balad.m4a' },
+      { title: 'Surah Al-Lail', arabic: 'اللَّيْل', file: 'Surah Al-Lail.m4a' },
+      { title: 'Surah As-Syams', arabic: 'الشَّمْس', file: 'Surah As-Syam.m4a' },
+      { title: 'Surah As-Syarh', arabic: 'الشَّرْح', file: 'Surah As-syarh.m4a' },
+      { title: 'Surah At-Tin', arabic: 'التِّين', file: 'Surah At-Tin.m4a' }
+    ];
+
+    const RATES = [0.75, 1, 1.25, 1.5];
+    let idx = 0;
+    let rateIdx = 1;
+    let autoNext = true;
+
+    const player = document.getElementById('player');
+    const arabicEl = document.getElementById('arabic');
+    const titleEl = document.getElementById('title');
+    const fileInfoEl = document.getElementById('fileInfo');
+    const statusEl = document.getElementById('status');
+    const listEl = document.getElementById('list');
+    const autoBtn = document.getElementById('autoBtn');
+    const speedBtn = document.getElementById('speedBtn');
+
+    function loadTrack(i, autoplay = false) {
+      idx = (i + TRACKS.length) % TRACKS.length;
+      const t = TRACKS[idx];
+      arabicEl.textContent = t.arabic;
+      titleEl.textContent = t.title;
+      fileInfoEl.textContent = t.file;
+      statusEl.textContent = '';
+      player.src = encodeURI(t.file);
+      player.playbackRate = RATES[rateIdx];
+      renderList();
+      if (autoplay) {
+        player.play().catch(() => {
+          statusEl.textContent = 'Klik tombol play jika browser memblokir putar otomatis.';
+        });
       }
+    }
 
-      * {
-        box-sizing: border-box;
-      }
+    function renderList() {
+      listEl.innerHTML = '';
+      TRACKS.forEach((t, i) => {
+        const row = document.createElement('div');
+        row.className = 'row' + (i === idx ? ' active' : '');
+        row.innerHTML = `<span>${i + 1}. ${t.title}</span><small>${t.file}</small>`;
+        row.onclick = () => loadTrack(i, true);
+        listEl.appendChild(row);
+      });
+    }
 
-      body {
-        font-family: 'Inter', Helvetica, Arial, sans-serif;
-        background: light-dark(#f8f8f7, #191919);
-        color: light-dark(#1f1f1f, #e3e3e3);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        min-height: 100vh;
-        margin: 0;
-        padding: 20px;
-        text-align: center;
-      }
+    document.getElementById('prevBtn').onclick = () => loadTrack(idx - 1, true);
+    document.getElementById('nextBtn').onclick = () => loadTrack(idx + 1, true);
 
-      .container {
-        background: light-dark(#ffffff, #1f1f1f);
-        padding: 32px;
-        border-radius: 16px;
-        border: 1px solid light-dark(#e2e3e4, #3e3e3e);
-        max-width: min(92vw, 500px);
-        width: 100%;
-        color: light-dark(#2b2d31, #d4d4d4);
-      }
+    autoBtn.onclick = () => {
+      autoNext = !autoNext;
+      autoBtn.textContent = `Auto-Next: ${autoNext ? 'ON' : 'OFF'}`;
+      autoBtn.classList.toggle('active', autoNext);
+    };
 
-      h1 {
-        font-size: 20px;
-        font-weight: 500;
-        margin: 1rem 0;
-        color: light-dark(#2b2d31, #d4d4d4);
-      }
+    speedBtn.onclick = () => {
+      rateIdx = (rateIdx + 1) % RATES.length;
+      player.playbackRate = RATES[rateIdx];
+      speedBtn.textContent = `Kecepatan: ${RATES[rateIdx]}x`;
+    };
 
-      p {
-        font-size: 14px;
-        color: light-dark(#2b2d31, #d4d4d4);
-        line-height: 21px;
-        margin: 0 0 1.25rem 0;
-      }
+    player.addEventListener('error', () => {
+      statusEl.textContent = `File "${TRACKS[idx].file}" tidak ditemukan di folder GitHub Pages.`;
+    });
 
-      .status-note {
-        font-size: 12px;
-        color: light-dark(#b42318, #f97066);
-        margin-top: 0.75rem;
-        min-height: 18px;
-      }
+    player.addEventListener('ended', () => {
+      if (autoNext) loadTrack(idx + 1, true);
+    });
 
-      .icon {
-        margin-bottom: 1rem;
-        line-height: 0;
-      }
-
-      .button-container {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        margin-top: 1.5rem;
-      }
-
-      button {
-        background-color: light-dark(#fff, #323232);
-        color: light-dark(#2b2d31, #fcfcfc);
-        border: 1px solid light-dark(#e2e3e4, #3e3e3e);
-        border-radius: 12px;
-        padding: 10px 14px;
-        font-size: 14px;
-        line-height: 20px;
-        cursor: pointer;
-        transition: background-color 0.2s, opacity 0.2s;
-        font-weight: 500;
-        font-family: 'Inter', Helvetica, Arial, sans-serif;
-        width: 100%;
-      }
-
-      button:hover:not(:disabled) {
-        background-color: light-dark(#eaebeb, #424242);
-      }
-
-      button:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-      }
-
-      .hidden {
-        display: none;
-      }
-
-      .spinner {
-        margin: 0 auto 1.5rem auto;
-        width: 40px;
-        height: 40px;
-        border: 4px solid light-dark(#f0f0f0, #262626);
-        border-top: 4px solid light-dark(#076eff, #87a9ff);
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-      }
-
-      .logo {
-        border-radius: 10px;
-        display: block;
-        margin: 0 auto 1.5rem auto;
-        max-width: 128px;
-        height: auto;
-      }
-
-      @keyframes spin {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <main class="container">
-      <img
-        id="logo"
-        class="logo"
-        src="https://www.gstatic.com/images/branding/productlogos/ai_studio/v1/web-512dp/logo_ai_studio_color_1x_web_512dp.png"
-        alt="AI Studio Logo"
-        width="128"
-        height="128"
-      />
-      <div id="spinner" class="spinner" aria-label="Checking cookies"></div>
-
-      <section id="error-ui" class="hidden" aria-live="polite">
-        <div class="icon">
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            width="48"
-            height="48"
-            fill="#D73A49"
-            aria-hidden="true"
-          >
-            <path
-              d="M12,2C6.486,2,2,6.486,2,12s4.486,10,10,10s10-4.486,10-10S17.514,2,12,2z M13,17h-2v-2h2V17z M13,13h-2V7h2V13z"
-            />
-          </svg>
-        </div>
-
-        <div id="stepOne" class="text-container">
-          <h1>Action required to load your app</h1>
-          <p>
-            It looks like your browser is blocking a required security cookie, which is common on
-            older versions of iOS and Safari or embedded views.
-          </p>
-          <div class="button-container">
-            <button id="authInSeparateWindowButton" type="button">
-              Authenticate in new window
-            </button>
-          </div>
-        </div>
-
-        <div id="stepTwo" class="text-container hidden">
-          <h1>Action required to load your app</h1>
-          <p>
-            Cookies are now available in this context. Continue back to your application.
-          </p>
-          <div class="button-container">
-            <button id="interactButton" type="button">Close and continue</button>
-          </div>
-        </div>
-
-        <div id="stepThree" class="text-container hidden">
-          <h1>Almost there!</h1>
-          <p>Grant permission for the required security cookie below.</p>
-          <div class="button-container">
-            <button id="grantPermissionButton" type="button">Grant permission</button>
-          </div>
-        </div>
-
-        <div id="statusMessage" class="status-note"></div>
-      </section>
-    </main>
-
-    <script>
-      const AUTH_FLOW_TEST_COOKIE_NAME = '__SECURE-aistudio_auth_flow_may_set_cookies';
-      const COOKIE_VALUE = 'true';
-
-      const els = {
-        logo: document.getElementById('logo'),
-        spinner: document.getElementById('spinner'),
-        errorUi: document.getElementById('error-ui'),
-        stepOne: document.getElementById('stepOne'),
-        stepTwo: document.getElementById('stepTwo'),
-        stepThree: document.getElementById('stepThree'),
-        statusMessage: document.getElementById('statusMessage'),
-        authBtn: document.getElementById('authInSeparateWindowButton'),
-        interactBtn: document.getElementById('interactButton'),
-        grantBtn: document.getElementById('grantPermissionButton'),
-      };
-
-      function setStatus(msg = '') {
-        els.statusMessage.textContent = msg;
-      }
-
-      function showStep(stepId) {
-        els.logo.classList.add('hidden');
-        els.spinner.classList.add('hidden');
-        els.errorUi.classList.remove('hidden');
-
-        els.stepOne.classList.add('hidden');
-        els.stepTwo.classList.add('hidden');
-        els.stepThree.classList.add('hidden');
-
-        if (els[stepId]) {
-          els[stepId].classList.remove('hidden');
-        }
-      }
-
-      function getCookie(name) {
-        const parts = document.cookie ? document.cookie.split(';') : [];
-        for (const raw of parts) {
-          const cookie = raw.trim();
-          if (cookie.startsWith(name + '=')) {
-            return cookie.slice(name.length + 1);
-          }
-        }
-        return null;
-      }
-
-      function setAuthFlowTestCookie() {
-        const isHttps = window.location.protocol === 'https:';
-        const attrs = [
-          `${AUTH_FLOW_TEST_COOKIE_NAME}=${COOKIE_VALUE}`,
-          'Path=/',
-          'Max-Age=60',
-        ];
-
-        if (isHttps) {
-          attrs.push('Secure', 'SameSite=None', 'Partitioned');
-        } else {
-          attrs.push('SameSite=Lax');
-        }
-
-        document.cookie = attrs.join('; ');
-      }
-
-      function authFlowTestCookieIsSet() {
-        return getCookie(AUTH_FLOW_TEST_COOKIE_NAME) === COOKIE_VALUE;
-      }
-
-      function getSameOriginReturnUrl() {
-        const raw = new URLSearchParams(window.location.search).get('return_url');
-        if (!raw) return null;
-
-        try {
-          const parsed = new URL(raw);
-          if (
-            parsed.protocol !== window.location.protocol ||
-            parsed.origin !== window.location.origin
-          ) {
-            return null;
-          }
-          return parsed;
-        } catch {
-          return null;
-        }
-      }
-
-      function buildReturnUrl(storageAccessGranted = false, autoClose = false) {
-        const returnUrl = getSameOriginReturnUrl();
-        if (!returnUrl) return null;
-
-        if (storageAccessGranted) {
-          returnUrl.searchParams.set('__storage_access_granted', '1');
-        }
-        if (autoClose) {
-          returnUrl.searchParams.set('__auto_close', '1');
-        }
-        return returnUrl;
-      }
-
-      async function redirectToReturnUrl(autoClose, storageAccessGranted = false) {
-        const returnUrl = buildReturnUrl(storageAccessGranted, autoClose);
-        if (!returnUrl) {
-          showStep('stepOne');
-          setStatus('Invalid or missing same-origin return_url parameter.');
-          return;
-        }
-
-        if (autoClose) {
-          const popupUrl = new URL(window.location.href);
-          popupUrl.searchParams.set('return_url', returnUrl.toString());
-
-          const popup = window.open(popupUrl.toString(), '_blank', 'noopener,noreferrer');
-          if (!popup) {
-            setStatus('Popup was blocked by your browser. Please allow popups and try again.');
-            return;
-          }
-
-          let hasAccess = false;
-          if (typeof document.hasStorageAccess === 'function') {
-            try {
-              hasAccess = await document.hasStorageAccess();
-            } catch {
-              hasAccess = false;
-            }
-          }
-
-          if (!hasAccess && typeof document.requestStorageAccess === 'function') {
-            showStep('stepThree');
-          } else {
-            window.location.reload();
-          }
-          return;
-        }
-
-        if (returnUrl.searchParams.get('__auto_close') === '1' && window.opener) {
-          try {
-            window.close();
-            return;
-          } catch {
-            // Fallback ke redirect biasa jika browser menolak window.close()
-          }
-        }
-
-        window.location.href = returnUrl.toString();
-      }
-
-      async function grantStorageAccess() {
-        if (typeof document.requestStorageAccess !== 'function') {
-          setStatus('Storage Access API is not supported in this browser.');
-          return;
-        }
-
-        els.grantBtn.disabled = true;
-        setStatus('');
-
-        try {
-          await document.requestStorageAccess();
-          await redirectToReturnUrl(false, true);
-        } catch (err) {
-          console.error('Storage access error:', err);
-          setStatus('Permission was not granted. Please try again.');
-          els.grantBtn.disabled = false;
-        }
-      }
-
-      async function verifyCanSetCookies() {
-        setAuthFlowTestCookie();
-
-        if (authFlowTestCookieIsSet()) {
-          const returnUrl = getSameOriginReturnUrl();
-          const isAutoClose = returnUrl !== null && returnUrl.searchParams.has('__auto_close');
-
-          if (isAutoClose) {
-            showStep('stepTwo');
-            return;
-          }
-
-          if (returnUrl) {
-            window.location.href = returnUrl.toString();
-            return;
-          }
-        }
-
-        showStep('stepOne');
-      }
-
-      els.authBtn.addEventListener('click', () => redirectToReturnUrl(true, false));
-      els.interactBtn.addEventListener('click', () => redirectToReturnUrl(false, false));
-      els.grantBtn.addEventListener('click', grantStorageAccess);
-
-      verifyCanSetCookies();
-    </script>
-  </body>
+    loadTrack(0, false);
+  </script>
+</body>
 </html>
