@@ -7,23 +7,29 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <title>Cookie check</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
         color-scheme: light dark;
       }
 
+      * {
+        box-sizing: border-box;
+      }
+
       body {
         font-family: 'Inter', Helvetica, Arial, sans-serif;
-        background: light-dark(#F8F8F7, #191919);
+        background: light-dark(#f8f8f7, #191919);
         color: light-dark(#1f1f1f, #e3e3e3);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        box-sizing: border-box;
         min-height: 100vh;
         margin: 0;
         padding: 20px;
@@ -31,28 +37,34 @@
       }
 
       .container {
-        background: light-dark(#FFFFFF, #1F1F1F);
+        background: light-dark(#ffffff, #1f1f1f);
         padding: 32px;
         border-radius: 16px;
-        border: 1px solid light-dark(#E2E3E4, #3E3E3E);
-        max-width: min(80%, 500px);
+        border: 1px solid light-dark(#e2e3e4, #3e3e3e);
+        max-width: min(92vw, 500px);
         width: 100%;
-        color: light-dark(#2B2D31, #D4D4D4);
+        color: light-dark(#2b2d31, #d4d4d4);
       }
 
       h1 {
         font-size: 20px;
         font-weight: 500;
-        margin-top: 1rem;
-        margin-bottom: 1rem;
-        color: light-dark(#2B2D31, #D4D4D4);
+        margin: 1rem 0;
+        color: light-dark(#2b2d31, #d4d4d4);
       }
 
       p {
         font-size: 14px;
-        color: light-dark(#2B2D31, #D4D4D4);
+        color: light-dark(#2b2d31, #d4d4d4);
         line-height: 21px;
-        margin: 0 0 1.5rem 0;
+        margin: 0 0 1.25rem 0;
+      }
+
+      .status-note {
+        font-size: 12px;
+        color: light-dark(#b42318, #f97066);
+        margin-top: 0.75rem;
+        min-height: 18px;
       }
 
       .icon {
@@ -64,39 +76,43 @@
         display: flex;
         justify-content: flex-end;
         gap: 10px;
-        margin-top: 2rem;
+        margin-top: 1.5rem;
       }
 
       button {
         background-color: light-dark(#fff, #323232);
-        color: light-dark(#2B2D31, #FCFCFC);
-        border: 1px solid light-dark(#E2E3E4, #3E3E3E);
+        color: light-dark(#2b2d31, #fcfcfc);
+        border: 1px solid light-dark(#e2e3e4, #3e3e3e);
         border-radius: 12px;
-        padding: 8px 12px;
+        padding: 10px 14px;
         font-size: 14px;
-        line-height: 21px;
+        line-height: 20px;
         cursor: pointer;
-        transition: background-color 0.2s;
-        font-weight: 400;
+        transition: background-color 0.2s, opacity 0.2s;
+        font-weight: 500;
         font-family: 'Inter', Helvetica, Arial, sans-serif;
         width: 100%;
       }
 
-      button:hover {
-        background-color: light-dark(#EAEAEB, #424242);
+      button:hover:not(:disabled) {
+        background-color: light-dark(#eaebeb, #424242);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
       }
 
       .hidden {
         display: none;
       }
 
-      /* Loading Spinner Animation */
       .spinner {
         margin: 0 auto 1.5rem auto;
         width: 40px;
         height: 40px;
         border: 4px solid light-dark(#f0f0f0, #262626);
-        border-top: 4px solid light-dark(#076eff, #87a9ff); /* Blue color */
+        border-top: 4px solid light-dark(#076eff, #87a9ff);
         border-radius: 50%;
         animation: spin 1s linear infinite;
       }
@@ -104,11 +120,9 @@
       .logo {
         border-radius: 10px;
         display: block;
-        margin: 0 auto 2rem auto;
-      }
-
-      .logo.hidden {
-        display: none;
+        margin: 0 auto 1.5rem auto;
+        max-width: 128px;
+        height: auto;
       }
 
       @keyframes spin {
@@ -122,197 +136,258 @@
     </style>
   </head>
   <body>
-    <div class="container">
+    <main class="container">
       <img
+        id="logo"
         class="logo"
         src="https://www.gstatic.com/images/branding/productlogos/ai_studio/v1/web-512dp/logo_ai_studio_color_1x_web_512dp.png"
         alt="AI Studio Logo"
-        width="256"
-        height="256"
+        width="128"
+        height="128"
       />
-      <div class="spinner"></div>
-      <div id="error-ui" class="hidden">
+      <div id="spinner" class="spinner" aria-label="Checking cookies"></div>
+
+      <section id="error-ui" class="hidden" aria-live="polite">
         <div class="icon">
           <svg
             version="1.1"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
-            width="48px"
-            height="48px"
+            width="48"
+            height="48"
             fill="#D73A49"
+            aria-hidden="true"
           >
             <path
               d="M12,2C6.486,2,2,6.486,2,12s4.486,10,10,10s10-4.486,10-10S17.514,2,12,2z M13,17h-2v-2h2V17z M13,13h-2V7h2V13z"
             />
           </svg>
         </div>
+
         <div id="stepOne" class="text-container">
           <h1>Action required to load your app</h1>
           <p>
             It looks like your browser is blocking a required security cookie, which is common on
-            older versions of iOS and Safari.
+            older versions of iOS and Safari or embedded views.
           </p>
           <div class="button-container">
-            <button id="authInSeparateWindowButton" onclick="redirectToReturnUrl(true)">Authenticate in new window</button>
+            <button id="authInSeparateWindowButton" type="button">
+              Authenticate in new window
+            </button>
           </div>
         </div>
+
         <div id="stepTwo" class="text-container hidden">
           <h1>Action required to load your app</h1>
           <p>
-            It looks like your browser is blocking a required security cookie, which is common on
-            older versions of iOS and Safari.
+            Cookies are now available in this context. Continue back to your application.
           </p>
           <div class="button-container">
-            <button id="interactButton" onclick="redirectToReturnUrl(false)">Close and continue</button>
+            <button id="interactButton" type="button">Close and continue</button>
           </div>
         </div>
+
         <div id="stepThree" class="text-container hidden">
           <h1>Almost there!</h1>
-          <p>
-            Grant permission for the required security cookie below.
-          </p>
+          <p>Grant permission for the required security cookie below.</p>
           <div class="button-container">
-            <button id="grantPermissionButton" onclick="grantStorageAccess()">Grant permission</button>
+            <button id="grantPermissionButton" type="button">Grant permission</button>
           </div>
         </div>
-      </div>
-    </div>
+
+        <div id="statusMessage" class="status-note"></div>
+      </section>
+    </main>
+
     <script>
       const AUTH_FLOW_TEST_COOKIE_NAME = '__SECURE-aistudio_auth_flow_may_set_cookies';
       const COOKIE_VALUE = 'true';
 
+      const els = {
+        logo: document.getElementById('logo'),
+        spinner: document.getElementById('spinner'),
+        errorUi: document.getElementById('error-ui'),
+        stepOne: document.getElementById('stepOne'),
+        stepTwo: document.getElementById('stepTwo'),
+        stepThree: document.getElementById('stepThree'),
+        statusMessage: document.getElementById('statusMessage'),
+        authBtn: document.getElementById('authInSeparateWindowButton'),
+        interactBtn: document.getElementById('interactButton'),
+        grantBtn: document.getElementById('grantPermissionButton'),
+      };
+
+      function setStatus(msg = '') {
+        els.statusMessage.textContent = msg;
+      }
+
+      function showStep(stepId) {
+        els.logo.classList.add('hidden');
+        els.spinner.classList.add('hidden');
+        els.errorUi.classList.remove('hidden');
+
+        els.stepOne.classList.add('hidden');
+        els.stepTwo.classList.add('hidden');
+        els.stepThree.classList.add('hidden');
+
+        if (els[stepId]) {
+          els[stepId].classList.remove('hidden');
+        }
+      }
+
       function getCookie(name) {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-          let cookie = cookies[i].trim();
+        const parts = document.cookie ? document.cookie.split(';') : [];
+        for (const raw of parts) {
+          const cookie = raw.trim();
           if (cookie.startsWith(name + '=')) {
-            return cookie.substring(name.length + 1);
+            return cookie.slice(name.length + 1);
           }
         }
         return null;
       }
 
       function setAuthFlowTestCookie() {
-        // Set the cookie's TTL to 1 minute. This is a short lived cookie because it is only used
-        // when the user does not have an auth token or their auth token needs to be reset.
-        // Making this cookie too long-lived allows the user to get into a state where they can't
-        // mint a new auth token.
-        document.cookie = `${AUTH_FLOW_TEST_COOKIE_NAME}=${COOKIE_VALUE}; Path=/; Secure; SameSite=None; Domain=${window.location.hostname}; Partitioned; Max-Age=60;`;
+        const isHttps = window.location.protocol === 'https:';
+        const attrs = [
+          `${AUTH_FLOW_TEST_COOKIE_NAME}=${COOKIE_VALUE}`,
+          'Path=/',
+          'Max-Age=60',
+        ];
+
+        if (isHttps) {
+          attrs.push('Secure', 'SameSite=None', 'Partitioned');
+        } else {
+          attrs.push('SameSite=Lax');
+        }
+
+        document.cookie = attrs.join('; ');
       }
 
-      /**
-       * Returns true if the test cookie is set, false otherwise.
-       */
       function authFlowTestCookieIsSet() {
         return getCookie(AUTH_FLOW_TEST_COOKIE_NAME) === COOKIE_VALUE;
       }
 
-      /**
-       * Returns the return_url query param as a URL if it has the same scheme and origin as this
-       * page, or null otherwise. The auth script only sends users here with a return url on the
-       * applet's own origin, so any other url (another site, or a scheme such as javascript:,
-       * data: or blob:) is rejected.
-       */
       function getSameOriginReturnUrl() {
-        const returnUrlStr = new URLSearchParams(window.location.search).get('return_url');
-        if (!returnUrlStr) {
-          return null;
-        }
-        let returnUrl;
+        const raw = new URLSearchParams(window.location.search).get('return_url');
+        if (!raw) return null;
+
         try {
-          returnUrl = new URL(returnUrlStr);
-        } catch (err) {
+          const parsed = new URL(raw);
+          if (
+            parsed.protocol !== window.location.protocol ||
+            parsed.origin !== window.location.origin
+          ) {
+            return null;
+          }
+          return parsed;
+        } catch {
           return null;
         }
-        if (
-          returnUrl.protocol !== window.location.protocol ||
-          returnUrl.origin !== window.location.origin
-        ) {
-          return null;
-        }
-        return returnUrl;
       }
 
-      /**
-       * Redirects to the return url. If autoClose is true, then the return url will be opened in a
-       * new window, and it will be closed automatically when the page loads.
-       * Options:
-       *   storageAccessGranted: if true, appends __storage_access_granted=1 to
-       *   the return url so the Lua auth script can set the test cookie
-       *   server-side (needed for Safari/iOS where document.cookie is blocked).
-       */
-      async function redirectToReturnUrl(autoClose, storageAccessGranted = false) {
+      function buildReturnUrl(storageAccessGranted = false, autoClose = false) {
         const returnUrl = getSameOriginReturnUrl();
-        if (!returnUrl) {
-          console.error('Return URL blocked: it must be on the same origin as this page');
-          return;
-        }
+        if (!returnUrl) return null;
 
         if (storageAccessGranted) {
           returnUrl.searchParams.set('__storage_access_granted', '1');
         }
-
         if (autoClose) {
           returnUrl.searchParams.set('__auto_close', '1');
-          const url = new URL(window.location.href);
-          url.searchParams.set('return_url', returnUrl.toString());
-          // Land on the cookie check page first, so the user can interact with it before proceeding
-          // to the return url where cookies can be set.
-          window.open(url.toString(), '_blank');
-          const hasAccess = await document.hasStorageAccess();
-          document.querySelector('#stepOne').classList.add('hidden');
-          if (!hasAccess) {
-            document.querySelector('#stepThree').classList.remove('hidden');
+        }
+        return returnUrl;
+      }
+
+      async function redirectToReturnUrl(autoClose, storageAccessGranted = false) {
+        const returnUrl = buildReturnUrl(storageAccessGranted, autoClose);
+        if (!returnUrl) {
+          showStep('stepOne');
+          setStatus('Invalid or missing same-origin return_url parameter.');
+          return;
+        }
+
+        if (autoClose) {
+          const popupUrl = new URL(window.location.href);
+          popupUrl.searchParams.set('return_url', returnUrl.toString());
+
+          const popup = window.open(popupUrl.toString(), '_blank', 'noopener,noreferrer');
+          if (!popup) {
+            setStatus('Popup was blocked by your browser. Please allow popups and try again.');
+            return;
+          }
+
+          let hasAccess = false;
+          if (typeof document.hasStorageAccess === 'function') {
+            try {
+              hasAccess = await document.hasStorageAccess();
+            } catch {
+              hasAccess = false;
+            }
+          }
+
+          if (!hasAccess && typeof document.requestStorageAccess === 'function') {
+            showStep('stepThree');
           } else {
             window.location.reload();
           }
-        } else {
-          window.location.href = returnUrl.toString();
+          return;
         }
+
+        if (returnUrl.searchParams.get('__auto_close') === '1' && window.opener) {
+          try {
+            window.close();
+            return;
+          } catch {
+            // Fallback ke redirect biasa jika browser menolak window.close()
+          }
+        }
+
+        window.location.href = returnUrl.toString();
       }
 
-      /**
-       * Grants the browser permission to set cookies. If successful, then it redirects to the
-       * return url.
-       */
       async function grantStorageAccess() {
+        if (typeof document.requestStorageAccess !== 'function') {
+          setStatus('Storage Access API is not supported in this browser.');
+          return;
+        }
+
+        els.grantBtn.disabled = true;
+        setStatus('');
+
         try {
           await document.requestStorageAccess();
-          // Recent Safari/iOS versions block document.cookie entirely in
-          // cross-site iframes, even after requestStorageAccess(). Only
-          // server-side Set-Cookie headers work. Signal to the Lua auth script
-          // via query param so it can set the test cookie server-side.
-          redirectToReturnUrl(false, /* storageAccessGranted= */ true);
+          await redirectToReturnUrl(false, true);
         } catch (err) {
-          console.log('error after button click: ', err);
+          console.error('Storage access error:', err);
+          setStatus('Permission was not granted. Please try again.');
+          els.grantBtn.disabled = false;
         }
       }
 
-      /**
-       * Verifies that the browser can set cookies. If it can, then it redirects to the return url.
-       * If it can't, then it shows the error UI.
-       */
-      function verifyCanSetCookies() {
+      async function verifyCanSetCookies() {
         setAuthFlowTestCookie();
+
         if (authFlowTestCookieIsSet()) {
-          // Check if we are on the auto-close flow, and if so show the interact button.
           const returnUrl = getSameOriginReturnUrl();
-          const autoClose = returnUrl !== null && returnUrl.searchParams.has('__auto_close');
-          if (autoClose) {
-            document.querySelector('#stepOne').classList.add('hidden');
-            document.querySelector('#stepTwo').classList.remove('hidden');
-          } else {
-            redirectToReturnUrl(false);
+          const isAutoClose = returnUrl !== null && returnUrl.searchParams.has('__auto_close');
+
+          if (isAutoClose) {
+            showStep('stepTwo');
+            return;
+          }
+
+          if (returnUrl) {
+            window.location.href = returnUrl.toString();
             return;
           }
         }
-        // The cookie could not be set, so initiate the recovery flow.
-        document.querySelector('.logo').classList.add('hidden');
-        document.querySelector('.spinner').classList.add('hidden');
-        document.querySelector('#error-ui').classList.remove('hidden');
+
+        showStep('stepOne');
       }
 
-      // Start the cookie verification process.
+      els.authBtn.addEventListener('click', () => redirectToReturnUrl(true, false));
+      els.interactBtn.addEventListener('click', () => redirectToReturnUrl(false, false));
+      els.grantBtn.addEventListener('click', grantStorageAccess);
+
       verifyCanSetCookies();
     </script>
   </body>
